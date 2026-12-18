@@ -1,0 +1,26 @@
+{
+  "value": [
+    {
+      "searchTerms": [],
+      "hitsContainers": [
+        {
+          "total": 9,
+          "moreResultsAvailable": true,
+          "hits": [
+            {"hitId": "f1", "rank": 1, "summary": "<c0>ignored</c0>", "resource": {"@odata.type": "#microsoft.graph.driveItem", "name": "Garden plan.docx", "webUrl": "https://contoso.sharepoint.com/sites/garden/Shared%20Documents/Garden%20plan.docx", "lastModifiedDateTime": "2026-11-06T14:05:00Z", "lastModifiedBy": {"user": {"displayName": "Avery Fernsby", "email": "Avery@Example.com"}}, "createdDateTime": "2026-10-01T08:00:00Z", "createdBy": {"user": {"displayName": "Briar Quillon", "email": "briar@example.com"}}, "listItem": {"id": "11", "fields": {"siteTitle": "Garden club", "parentLink": "https://contoso.sharepoint.com/sites/garden/Shared Documents/Plans/2027", "spSiteURL": "https://contoso.sharepoint.com/sites/garden"}}}},
+            {"hitId": "f2", "resource": {"name": "Seed budget.xlsx", "webUrl": "https://contoso-my.sharepoint.com/personal/briar_example_com/Documents/Seed%20budget.xlsx", "lastModifiedDateTime": "2026-11-05T09:12:00.123Z", "lastModifiedBy": {"user": {"displayName": "Briar Quillon"}}}},
+            {"hitId": "f3", "resource": {"name": "Harvest talk.pptx", "webUrl": "https://contoso.sharepoint.com/sites/garden/Harvest%20talk.pptx", "lastModifiedDateTime": "2026-11-04T16:30:00Z", "lastModifiedBy": null, "createdBy": {"user": {"displayName": "", "email": "not an address"}}, "listItem": {"fields": {"siteTitle": "Garden club", "parentLink": "https://contoso.sharepoint.com/sites/gardening/Shared Documents", "spSiteURL": "https://contoso.sharepoint.com/sites/garden"}}}},
+            {"hitId": "f4", "resource": {"name": "Soil report.pdf", "webUrl": "https://contoso.sharepoint.com/sites/garden/Soil%20report.pdf", "lastModifiedDateTime": "2026-11-03T08:00:00Z", "listItem": null}},
+            {"hitId": "f5", "resource": {"name": "invoice\u202efdp.exe", "webUrl": "https://contoso.sharepoint.com/sites/garden/invoice.exe", "lastModifiedDateTime": "2026-11-02T08:00:00Z"}},
+            {"hitId": "f6", "resource": {"name": "Login.docx", "webUrl": "https://teams.microsoft.com@evil.example/Login.docx", "lastModifiedDateTime": "2026-11-01T08:00:00Z"}},
+            {"hitId": "f7", "resource": {"name": "Script.docx", "webUrl": "javascript:alert(1)", "lastModifiedDateTime": "not a date"}},
+            {"hitId": "f8", "resource": {"name": "Macro rota.docm", "webUrl": "https://contoso.sharepoint.com/sites/garden/Macro%20rota.docm", "lastModifiedDateTime": "2026-10-30T08:00:00Z"}},
+            {"hitId": "f9", "resource": {"name": "Bed\u200bmap.docx", "webUrl": "https://contoso.sharepoint.com/sites/garden/Bedmap.pdf", "lastModifiedDateTime": "2026-10-29T08:00:00Z"}},
+            {"hitId": "", "resource": {"name": "no id.docx"}},
+            {"hitId": "f10", "resource": {"name": ""}}
+          ]
+        }
+      ]
+    }
+  ]
+}

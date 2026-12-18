@@ -1,0 +1,138 @@
+[package]
+name = "companion"
+version = "0.1.1"
+edition = "2024"
+rust-version = "1.85"
+autobins = false
+description = "Small native Windows 11 companion apps using Rust and public Microsoft Graph"
+license = "MIT"
+repository = "https://github.com/pnp/companions"
+readme = "README.md"
+publish = false
+
+# One binary per app from one codebase. Each binary links only the shared
+# core plus its own UI; build one with, for example,
+# `cargo build --release --no-default-features --features calendar --bin calendar`.
+[features]
+default = ["calendar", "files", "people"]
+calendar = []
+files = ["workiq"]
+people = []
+workiq = []
+ask = ["workiq"]
+tester-token = []
+broker-auth = []
+native-auth = ["broker-auth"]
+native-preview = ["native-auth"]
+
+[[bin]]
+name = "calendar"
+path = "src/bin/calendar.rs"
+required-features = ["calendar"]
+test = false
+bench = false
+
+[[bin]]
+name = "files"
+path = "src/bin/files.rs"
+required-features = ["files"]
+test = false
+bench = false
+
+[[bin]]
+name = "people"
+path = "src/bin/people.rs"
+required-features = ["people"]
+test = false
+bench = false
+
+[[test]]
+name = "ask_model"
+path = "tests/ask_model.rs"
+required-features = ["ask"]
+
+[[test]]
+name = "workiq"
+path = "tests/workiq.rs"
+required-features = ["workiq"]
+
+[[test]]
+name = "files_smart"
+path = "tests/files_smart.rs"
+required-features = ["workiq"]
+
+[[test]]
+name = "ask_ui_windows"
+path = "tests/ask_ui_windows.rs"
+required-features = ["ask", "calendar", "files", "people"]
+
+[[bin]]
+name = "ask"
+path = "src/bin/ask.rs"
+required-features = ["ask"]
+test = false
+bench = false
+
+[[test]]
+name = "calendar_ui_windows"
+path = "tests/calendar_ui_windows.rs"
+required-features = ["calendar", "files", "people"]
+
+[dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Networking_WinHttp",
+    "Win32_Security",
+    "Win32_Security_Cryptography",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Console",
+    "Win32_System_DataExchange",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Environment",
+    "Win32_System_IO",
+    "Win32_System_JobObjects",
+    "Win32_System_Kernel",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_System_Performance",
+    "Win32_System_Pipes",
+    "Win32_System_Registry",
+    "Win32_System_RemoteDesktop",
+    "Win32_System_SystemInformation",
+    "Win32_System_SystemServices",
+    "Win32_System_Time",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_UI_Accessibility",
+    "Win32_UI_Controls",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[lints.rust]
+unsafe_code = "warn"
+unsafe_op_in_unsafe_fn = "deny"
+# Size measurement only: links the live path into a release build.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(opencompanion_live)"] }
+
+[lints.clippy]
+all = "warn"
+pedantic = "warn"

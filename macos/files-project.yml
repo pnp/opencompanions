@@ -1,0 +1,75 @@
+name: OpenCompanionFiles
+options:
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    ARCHS: arm64
+    CODE_SIGNING_ALLOWED: YES
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+    GENERATE_INFOPLIST_FILE: NO
+    ENABLE_HARDENED_RUNTIME: YES
+    SWIFT_OPTIMIZATION_LEVEL: "-Osize"
+targets:
+  Files:
+    type: application
+    platform: macOS
+    sources:
+      - path: Files/Host
+        excludes: [Info.plist]
+      - Files/Shared
+      - Shared/SnapshotStore.swift
+      - Shared/CompanionStyle.swift
+      - Shared/CompanionWindow.swift
+      - Shared/WorkerRequest.swift
+      - Shared/WorkerFailure.swift
+      - Shared/SnapshotFetchLease.swift
+      - Shared/PeopleRefreshCoordinator.swift
+      - Shared/PeopleRefreshConsumer.swift
+      - Shared/PublicFileIcons.swift
+      - People/Host/FileTypeIcon.swift
+      - People/Shared/PeopleSnapshot.swift
+      - People/Shared/ProfilePhotos.swift
+      - People/Shared/SharedStore.swift
+      - People/Shared/PeopleCachePolicy.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.pnp.companions.files
+        PRODUCT_NAME: Files
+        INFOPLIST_FILE: $(SRCROOT)/../../macos/Files/Host/Info.plist
+        ENABLE_APP_SANDBOX: NO
+    dependencies:
+      - target: FilesWidget
+        embed: true
+  FilesWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Files/Widget
+        excludes: [Info.plist]
+      - Files/Shared
+      - Shared/SnapshotStore.swift
+      - Shared/CompanionStyle.swift
+      - Shared/PublicFileIcons.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.pnp.companions.files.widget
+        PRODUCT_NAME: FilesWidget
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) FILES_WIDGET"
+        INFOPLIST_FILE: $(SRCROOT)/../../macos/Files/Widget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: $(COMPANION_WIDGET_BASE_ENTITLEMENTS)
+        ENABLE_APP_SANDBOX: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+schemes:
+  Files:
+    build:
+      targets:
+        Files: all
+    run:
+      config: Debug
+    archive:
+      config: Release

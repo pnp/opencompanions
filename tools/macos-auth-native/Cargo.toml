@@ -1,0 +1,33 @@
+[package]
+name = "companion-auth-macos"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+license = "MIT"
+description = "Headless Rust proof of native macOS broker authentication"
+
+[workspace]
+
+[features]
+calendar-app = ["companion/calendar"]
+workiq-probe = ["companion/workiq"]
+files-app = ["workiq-probe"]
+
+[dependencies]
+companion = { path = "../..", default-features = false }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[lints.rust]
+unsafe_code = "warn"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+all = "warn"
+pedantic = "warn"

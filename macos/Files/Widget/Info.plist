@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+    <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleName</key><string>FilesWidget</string>
+    <key>CFBundleDisplayName</key><string>Files</string>
+    <key>CFBundlePackageType</key><string>XPC!</string>
+    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>CFBundleVersion</key><string>$(COMPANION_BUILD_NUMBER)</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>NSExtension</key><dict>
+        <key>NSExtensionPointIdentifier</key><string>com.apple.widgetkit-extension</string>
+    </dict>
+    <key>CompanionAppGroup</key><string>$(COMPANION_APP_GROUP)</string>
+    <key>CompanionAssetsAppGroup</key><string>$(COMPANION_ASSETS_APP_GROUP)</string>
+    <key>CompanionKeychainGroup</key><string>$(COMPANION_KEYCHAIN_GROUP)</string>
+</dict></plist>

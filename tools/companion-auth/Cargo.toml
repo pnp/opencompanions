@@ -1,0 +1,92 @@
+[package]
+name = "companion-auth"
+version = "0.1.1"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+license = "MIT"
+description = "Native WAM session helper for Companions"
+
+[workspace]
+
+[features]
+default = ["files-workiq-auth"]
+files-workiq-auth = ["companion/workiq"]
+diagnostic-tool = []
+workiq-probe = [
+    "companion/workiq",
+    "windows/Data_Xml_Dom",
+    "windows/UI_Notifications",
+    "windows/Win32_Security",
+    "windows/Win32_Storage_EnhancedStorage",
+    "windows/Win32_Storage_FileSystem",
+    "windows/Win32_System_Com_StructuredStorage",
+    "windows/Win32_System_Registry",
+    "windows/Win32_System_Variant",
+    "windows/Win32_UI_Shell_PropertiesSystem",
+]
+
+[[bin]]
+name = "companion-auth"
+path = "src/main.rs"
+test = false
+bench = false
+
+[[bin]]
+name = "people_debug"
+path = "src/people_debug.rs"
+required-features = ["diagnostic-tool"]
+
+[[bin]]
+name = "workiq_probe"
+path = "src/workiq_probe.rs"
+required-features = ["workiq-probe"]
+
+[dependencies]
+companion = { path = "../..", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "=0.62.2", default-features = false, features = [
+    "Foundation",
+    "Security_Authentication_Web_Core",
+    "Security_Credentials",
+    "Win32_Networking_WinHttp",
+    "Win32_System_WinRT",
+] }
+windows-future = { version = "=0.3.2", default-features = false }
+windows-sys = { version = "=0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_Networking_WinHttp",
+    "Win32_Security",
+    "Win32_Security_Cryptography",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+    "Win32_System_Environment",
+    "Win32_System_IO",
+    "Win32_System_JobObjects",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Pipes",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_System_Time",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+all = "warn"
+pedantic = "warn"

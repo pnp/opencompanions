@@ -1,0 +1,16 @@
+{
+  "value": [
+    {
+      "subject": "<script>Not markup</script> \"quoted\" \uD83D\uDE80",
+      "start": { "dateTime": "{{TODAY}}T10:00:00", "timeZone": "{{LOCAL_TIME_ZONE}}" },
+      "end": { "dateTime": "{{TODAY}}T11:00:00", "timeZone": "{{LOCAL_TIME_ZONE}}" },
+      "isAllDay": false,
+      "isCancelled": true,
+      "showAs": "busy",
+      "location": { "displayName": "Room\u202Espoof" },
+      "onlineMeetingProvider": "teamsForBusiness",
+      "onlineMeeting": { "joinUrl": "https://teams.microsoft.com@evil.example/join" },
+      "webLink": "javascript:alert(1)"
+    }
+  ]
+}

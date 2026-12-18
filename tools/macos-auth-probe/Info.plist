@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>ProbeClientID</key>
+    <string>7acd1687-fdfb-43f1-814d-f3e8bb8d604a</string>
+    <key>CFBundleIdentifier</key>
+    <string>org.pnp.companions.authprobe</string>
+    <key>CFBundleName</key>
+    <string>MacAuthProbe</string>
+    <key>CFBundleExecutable</key>
+    <string>MacAuthProbe</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.1.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>msauth.org.pnp.companions.authprobe</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>

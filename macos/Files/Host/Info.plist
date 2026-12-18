@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+    <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleName</key><string>Files</string>
+    <key>CFBundleDisplayName</key><string>Files</string>
+    <key>CFBundleIconFile</key><string>Files.icns</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>CFBundleVersion</key><string>$(COMPANION_BUILD_NUMBER)</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>CFBundleURLTypes</key><array><dict>
+        <key>CFBundleURLName</key><string>org.pnp.companions.files</string>
+        <key>CFBundleURLSchemes</key><array><string>opencompanion-files</string></array>
+    </dict></array>
+    <key>CompanionAppGroup</key><string>$(COMPANION_APP_GROUP)</string>
+    <key>CompanionAssetsAppGroup</key><string>$(COMPANION_ASSETS_APP_GROUP)</string>
+    <key>CompanionKeychainGroup</key><string>$(COMPANION_KEYCHAIN_GROUP)</string>
+    <key>CompanionPeopleAppGroup</key><string>$(COMPANION_PEOPLE_APP_GROUP)</string>
+    <key>CompanionPeopleKeychainGroup</key><string>$(COMPANION_PEOPLE_KEYCHAIN_GROUP)</string>
+    <key>CompanionClientID</key><string>$(COMPANION_AUTH_CLIENT_ID)</string>
+    <key>CompanionWorkerName</key><string>$(COMPANION_WORKER_NAME)</string>
+    <key>CompanionWorkerSHA256</key><string>$(COMPANION_WORKER_SHA256)</string>
+    <key>CompanionSDK_SHA256</key><string>$(COMPANION_SDK_SHA256)</string>
+</dict></plist>

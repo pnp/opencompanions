@@ -1,0 +1,12 @@
+{"subject":"Garden planning",
+"attendees":[
+{"type":"required","emailAddress":{"name":"Avery Fernsby","address":"avery@contoso.example"}},
+{"type":"required","emailAddress":{"name":"Ivo Brannick","address":"ivo@contoso.example"}},
+{"type":"optional","emailAddress":{"name":"Ivo Brannick","address":"IVO@contoso.example"}},
+{"type":"optional","emailAddress":{"name":"Juniper Kell","address":"juniper@contoso.example"}},
+{"type":"required","emailAddress":{"name":"Briar Quillon","address":"briar@contoso.example"}},
+{"type":"required","emailAddress":{"name":"Hollis Zephran","address":"hollis@contoso.example"}},
+{"type":"optional","emailAddress":{"name":"Kestrel Ambry","address":"kestrel@contoso.example"}},
+{"type":"optional","emailAddress":{"name":"Linden Sorrell","address":"linden@contoso.example"}},
+{"type":"resource","emailAddress":{"name":"Garden room","address":""}}
+]}

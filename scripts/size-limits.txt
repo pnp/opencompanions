@@ -1,0 +1,7 @@
+# Per-app code/data ceilings in bytes for the live-linked x64 release build.
+# Icon resources are reported separately. Increases require maintainer approval.
+# Run scripts\size-report.ps1 -Live to check them, or add -Ratchet to lower
+# a ceiling after a measured saving. Complete executable size is always shown.
+calendar=393216
+files=393216
+people=393216

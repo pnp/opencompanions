@@ -1,0 +1,58 @@
+name: Shipped functionality problem
+description: Report a problem in a shipped version.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Use issues only for problems in shipped functionality.
+        Keep preview features and preview feedback in the current PR.
+        Search existing issues and PRs before you file a report.
+        Apply the affected companion labels after you file it.
+        Use shared for common infrastructure or repository-wide work.
+        Repo-only work can use shared without an app label.
+        Do not include secrets or private account data.
+        Agent-authored text targets 80% ASD-STE100 Simplified Technical English
+        conformance; do not claim a score without an assessment.
+  - type: input
+    id: version
+    attributes:
+      label: Shipped version
+      description: Name the released version or build that has this problem.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What needs to change and why?
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Intended behavior
+      description: Describe the desired outcome and the constraints.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List the behaviors or outcomes to verify.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and non-goals
+      description: List the affected companions and platforms. State what is out of scope.
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification
+      description: Plan focused tests and relevant configurations. Include manual or live checks and size, startup and memory measurements when relevant. State expected limitations.
+    validations:
+      required: true

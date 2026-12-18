@@ -1,0 +1,238 @@
+name: Windows checks
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: windows-${{ github.event_name == 'schedule' && 'schedule' || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  decide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run_full: ${{ steps.decision.outputs.run_full }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Decide whether to run Windows checks
+        id: decision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/windows-ci-decision.cjs
+
+  check:
+    needs: decide
+    if: needs.decide.outputs.run_full == 'true'
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      RUSTUP_TOOLCHAIN: 1.97.1
+      CARGO_TERM_COLOR: always
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out source
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the tested Rust toolchain
+        run: |
+          rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal --component rustfmt,clippy
+          if ($LASTEXITCODE -ne 0) { throw 'Rust toolchain setup failed.' }
+          rustup target add aarch64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { throw 'Windows arm64 target setup failed.' }
+          # The cache key hashes every installed toolchain. Remove the runner
+          # image toolchains so image updates do not change the key.
+          foreach ($toolchain in rustup toolchain list --quiet) {
+              $name = ($toolchain -split '\s+')[0]
+              if ($name -and $name -notlike "$env:RUSTUP_TOOLCHAIN-*") {
+                  rustup toolchain uninstall $name
+                  if ($LASTEXITCODE -ne 0) { throw "Cannot remove unused toolchain $name." }
+              }
+          }
+
+      # Caches the registry and dependency artifacts. The action removes the
+      # root workspace crate artifacts before it saves. Cargo rebuilds restored
+      # crates whose sources changed, and the size reports delete their own
+      # target directories, so checked binaries build from current source.
+      - name: Restore Rust dependency cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            . -> target
+            tools/companion-auth -> target
+
+      - name: Set up x64 MSVC and Windows SDK
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $installation = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if ($LASTEXITCODE -ne 0 -or -not $installation) { throw 'C++ Build Tools were not found.' }
+          $setup = Join-Path $installation 'VC\Auxiliary\Build\vcvars64.bat'
+          $environment = & $env:ComSpec /d /c "call `"$setup`" >nul && set"
+          if ($LASTEXITCODE -ne 0) { throw 'MSVC environment setup failed.' }
+          foreach ($line in $environment) {
+              if ($line -match '^(PATH|INCLUDE|LIB|LIBPATH)=(.*)$') {
+                  "$($Matches[1])=$($Matches[2])" >> $env:GITHUB_ENV
+              }
+          }
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Set up developer auth-reference SDK
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.404'
+
+      - name: Build and self-test auth reference without credentials
+        run: |
+          dotnet restore .\tools\auth-probe\AuthProbe.csproj --locked-mode
+          if ($LASTEXITCODE -ne 0) { throw 'Auth reference restore failed.' }
+          dotnet build .\tools\auth-probe\AuthProbe.csproj --no-restore -c Release
+          if ($LASTEXITCODE -ne 0) { throw 'Auth reference build failed.' }
+          dotnet format .\tools\auth-probe\AuthProbe.csproj whitespace --no-restore --verify-no-changes
+          if ($LASTEXITCODE -ne 0) { throw 'Auth reference formatting failed.' }
+          dotnet .\target\auth-probe\bin\Release\net10.0-windows\AuthProbe.dll --self-test
+          if ($LASTEXITCODE -ne 0) { throw 'Auth reference self-test failed.' }
+
+      - name: Run Rust tests
+        env:
+          OPENCOMPANION_SKIP_GOLDENS: '1'
+          OPENCOMPANION_SKIP_WINDOWS11_DWM: '1'
+        run: .\tests\run-windows-ui.ps1 test --locked
+
+      - name: Check all test targets with Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Validate opt-in Ask and Work IQ protocol
+        run: |
+          cargo test --locked --no-default-features --features ask --test ask_model --test workiq
+          if ($LASTEXITCODE -ne 0) { throw 'Ask model tests failed.' }
+          .\tests\run-windows-ui.ps1 test --locked --features ask --test ask_ui_windows
+          if ($LASTEXITCODE -ne 0) { throw 'Offline Ask native control tests failed.' }
+          .\tests\run-windows-ui.ps1 test --locked --features ask,native-auth --test ask_ui_windows
+          if ($LASTEXITCODE -ne 0) { throw 'Native-auth Ask control tests failed.' }
+          cargo clippy --locked --features ask --all-targets -- -D warnings
+          if ($LASTEXITCODE -ne 0) { throw 'Ask all-target Clippy failed.' }
+          cargo clippy --locked --no-default-features --features ask --bin ask -- -D warnings
+          if ($LASTEXITCODE -ne 0) { throw 'Ask standalone Clippy failed.' }
+          cargo clippy --locked --no-default-features --features ask,native-auth --bin ask -- -D warnings
+          if ($LASTEXITCODE -ne 0) { throw 'Live Ask Clippy failed.' }
+          cargo test --locked --manifest-path tools\companion-auth\Cargo.toml --features workiq-probe --lib
+          if ($LASTEXITCODE -ne 0) { throw 'Work IQ helper tests failed.' }
+          cargo clippy --locked --manifest-path tools\companion-auth\Cargo.toml --features workiq-probe --all-targets -- -D warnings
+          if ($LASTEXITCODE -ne 0) { throw 'Work IQ helper Clippy failed.' }
+          cargo check --locked --release --no-default-features --features ask --bin ask --target aarch64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { throw 'Ask ARM64 check failed.' }
+
+      - name: Check each app with Clippy
+        run: |
+          foreach ($app in 'calendar', 'files', 'people') {
+              cargo clippy --locked --no-default-features --features $app --lib --bins -- -D warnings
+              if ($LASTEXITCODE -ne 0) { throw "Clippy failed for $app." }
+              cargo clippy --locked --release --no-default-features --features $app --lib --bins -- -D warnings
+              if ($LASTEXITCODE -ne 0) { throw "Release Clippy failed for $app." }
+              cargo clippy --locked --release --no-default-features --features "$app,tester-token" --lib --bins -- -D warnings
+              if ($LASTEXITCODE -ne 0) { throw "Tester Clippy failed for $app." }
+              cargo clippy --locked --no-default-features --features "$app,broker-auth" --lib --bins -- -D warnings
+              if ($LASTEXITCODE -ne 0) { throw "Broker Clippy failed for $app." }
+              cargo clippy --locked --release --no-default-features --features "$app,broker-auth" --lib --bins -- -D warnings
+              if ($LASTEXITCODE -ne 0) { throw "Release broker Clippy failed for $app." }
+          }
+
+      - name: Test binary privacy checks
+        run: .\tests\verify-strings.ps1
+
+      - name: Type-check the shared auth boundary for macOS
+        run: |
+          rustup target add aarch64-apple-darwin
+          if ($LASTEXITCODE -ne 0) { throw 'macOS standard library setup failed.' }
+          cargo check --locked --lib --test auth --no-default-features --target aarch64-apple-darwin
+          if ($LASTEXITCODE -ne 0) { throw 'Shared auth macOS type check failed.' }
+          cargo check --locked --manifest-path tools\companion-auth\Cargo.toml --lib --target aarch64-apple-darwin
+          if ($LASTEXITCODE -ne 0) { throw 'Helper library macOS boundary check failed.' }
+
+      - name: Validate native authentication without credentials
+        run: |
+          .\tests\auth-diagnostics.ps1
+          python .\tests\macos-auth-config.py
+          if ($LASTEXITCODE -ne 0) { throw 'macOS probe configuration tests failed.' }
+          cargo fmt --manifest-path tools\companion-auth\Cargo.toml -- --check
+          if ($LASTEXITCODE -ne 0) { throw 'Native helper formatting failed.' }
+          .\tests\run-windows-ui.ps1 test --locked --features native-auth --test native_auth_windows
+          if ($LASTEXITCODE -ne 0) { throw 'Native receiver tests failed.' }
+          cargo test --locked --manifest-path tools\companion-auth\Cargo.toml --lib
+          if ($LASTEXITCODE -ne 0) { throw 'Native helper pipe tests failed.' }
+          cargo clippy --locked --manifest-path tools\companion-auth\Cargo.toml --all-targets -- -D warnings
+          if ($LASTEXITCODE -ne 0) { throw 'Native helper Clippy failed.' }
+          cargo clippy --locked --release --manifest-path tools\companion-auth\Cargo.toml --bin companion-auth -- -D warnings
+          if ($LASTEXITCODE -ne 0) { throw 'Native release helper Clippy failed.' }
+          foreach ($app in 'calendar', 'files', 'people') {
+              cargo clippy --locked --no-default-features --features "$app,native-auth" --lib --bins -- -D warnings
+              if ($LASTEXITCODE -ne 0) { throw "Native Clippy failed for $app." }
+              cargo clippy --locked --release --no-default-features --features "$app,native-auth" --lib --bins -- -D warnings
+              if ($LASTEXITCODE -ne 0) { throw "Native release Clippy failed for $app." }
+          }
+          .\scripts\build-native-auth.ps1
+          .\tests\app-icons.ps1
+          .\tests\app-icons.ps1 -Path .\target\aarch64-pc-windows-msvc\release\calendar.exe
+          cargo test --locked --manifest-path tools\companion-auth\Cargo.toml --features diagnostic-tool --bin people_debug
+          if ($LASTEXITCODE -ne 0) { throw 'Standalone diagnostic tests failed.' }
+          cargo clippy --locked --manifest-path tools\companion-auth\Cargo.toml --features diagnostic-tool --all-targets -- -D warnings
+          if ($LASTEXITCODE -ne 0) { throw 'Standalone diagnostic Clippy failed.' }
+          .\tests\debug-strings.ps1
+          .\scripts\build-people-debug.ps1
+          .\tests\people-debug.ps1 -Path .\dist\people_debug.exe
+
+      - name: Test public source selection
+        run: .\tests\publication.ps1
+
+      - name: Check live-linked sizes, privacy and unwind records
+        run: .\scripts\size-report.ps1 -Live
+
+      - name: Check ordinary release builds
+        run: .\scripts\size-report.ps1
+
+      - name: Test the opt-in token-file path
+        env:
+          OPENCOMPANION_SKIP_GOLDENS: '1'
+        run: |
+          cargo test --locked --features tester-token --test token --test token_file_windows
+          if ($LASTEXITCODE -ne 0) { throw 'Token-file tests failed.' }
+          .\tests\run-windows-ui.ps1 test --locked --features tester-token --test calendar_ui_windows signed_out
+          if ($LASTEXITCODE -ne 0) { throw 'Tester instruction-screen tests failed.' }
+          .\tests\run-windows-ui.ps1 test --locked --features broker-auth --test calendar_ui_windows signed_out
+          if ($LASTEXITCODE -ne 0) { throw 'Broker signed-out/no-fixture tests failed.' }
+          cargo test --locked --features broker-auth --test broker_token_windows
+          if ($LASTEXITCODE -ne 0) { throw 'Broker token isolation tests failed.' }
+          .\tests\run-windows-ui.ps1 test --locked --features broker-auth --test calendar_ui_windows undecodable_broker_token
+          if ($LASTEXITCODE -ne 0) { throw 'Broker Calendar startup test failed.' }
+
+      - name: Build and verify tester package
+        run: .\scripts\package-testers.ps1
+
+      - name: Upload tester executables
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: companions-tester-win-x64
+          path: |
+            dist\companions-tester-win-x64\calendar.exe
+            dist\companions-tester-win-x64\files.exe
+            dist\companions-tester-win-x64\people.exe
+            dist\companions-tester-win-x64\README.txt
+            dist\companions-tester-win-x64\LICENSE
+            dist\companions-tester-win-x64\THIRD-PARTY-NOTICES.md
+          if-no-files-found: error
+          retention-days: 3

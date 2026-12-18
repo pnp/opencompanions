@@ -1,0 +1,82 @@
+{
+ "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('x')/insights/used(lastUsed,resourceVisualization,resourceReference)",
+ "value": [
+  {
+   "id": "SPO@a,01A",
+   "lastUsed": {"lastAccessedDateTime": "2026-11-09T18:40:00Z", "lastModifiedDateTime": "2026-11-02T09:00:00Z"},
+   "resourceVisualization": {
+    "title": "Seed swap flyer",
+    "type": "Word",
+    "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "previewImageUrl": "https://contoso-my.sharepoint.com/personal/avery_contoso_example/_layouts/15/thumb.aspx",
+    "previewText": "Bring seeds in paper envelopes, labelled with the variety and the year.",
+    "containerWebUrl": "https://contoso-my.sharepoint.com/personal/avery_contoso_example/Documents",
+    "containerDisplayName": "Avery Fernsby",
+    "containerType": "OneDriveBusiness"
+   },
+   "resourceReference": {
+    "webUrl": "https://contoso-my.sharepoint.com/personal/avery_contoso_example/_layouts/15/Doc.aspx?sourcedoc=%7Babc%7D&file=Seed%20swap%20flyer.docx&action=default",
+    "id": "drives/b!a/items/01A",
+    "type": "microsoft.graph.driveItem"
+   }
+  },
+  {
+   "id": "SPO@b,01B",
+   "lastUsed": {"lastAccessedDateTime": "2026-11-08T10:00:00Z", "lastModifiedDateTime": "2026-11-08T10:05:00Z"},
+   "resourceVisualization": {
+    "title": "Planting schedule.xlsx",
+    "type": "Excel",
+    "containerWebUrl": "https://contoso.sharepoint.com/sites/GardenClub/Shared Documents",
+    "containerDisplayName": "Garden club",
+    "containerType": "Site"
+   },
+   "resourceReference": {
+    "webUrl": "https://contoso.sharepoint.com/sites/GardenClub/Shared Documents/Planting schedule.xlsx",
+    "id": "drives/b!b/items/01B",
+    "type": "microsoft.graph.driveItem"
+   }
+  },
+  {
+   "id": "SPO@a,01A-again",
+   "lastUsed": {"lastAccessedDateTime": "2026-11-07T10:00:00Z", "lastModifiedDateTime": null},
+   "resourceVisualization": {"title": "Seed swap flyer again", "type": "Word"},
+   "resourceReference": {"webUrl": "https://contoso-my.sharepoint.com/personal/avery_contoso_example/Documents/Seed swap flyer.docx", "id": "drives/b!a/items/01A"}
+  },
+  {
+   "id": "SPO@c,01C",
+   "lastUsed": {"lastAccessedDateTime": "2026-11-07T09:00:00Z"},
+   "resourceVisualization": {"title": "Club notebook", "type": "OneNote"},
+   "resourceReference": {"webUrl": "https://contoso.sharepoint.com/sites/GardenClub/SiteAssets/Club notebook", "id": "drives/b!c/items/01C"}
+  },
+  {
+   "id": "SPO@d,01D",
+   "lastUsed": {"lastAccessedDateTime": "2026-11-06T09:00:00Z"},
+   "resourceVisualization": {
+    "title": "Harvest talk",
+    "type": "PowerPoint",
+    "containerWebUrl": "javascript:alert(1)",
+    "containerDisplayName": "Garden club",
+    "containerType": "Site"
+   },
+   "resourceReference": {"webUrl": "https://teams.microsoft.com@evil.example/Harvest talk.pptx", "id": "drives/b!d/items/01D"}
+  },
+  {
+   "id": "SPO@e,01E",
+   "lastUsed": null,
+   "resourceVisualization": {"title": "", "type": "Word"},
+   "resourceReference": {"webUrl": "https://contoso.sharepoint.com/sites/GardenClub/Shared Documents/x.docx", "id": "drives/b!e/items/01E"}
+  },
+  {
+   "id": "SPO@g,01G",
+   "lastUsed": {"lastAccessedDateTime": "2026-11-05T09:00:00Z"},
+   "resourceVisualization": {"title": "No reference", "type": "Excel"},
+   "resourceReference": null
+  },
+  {
+   "id": "SPO@f,01F",
+   "lastUsed": {"lastAccessedDateTime": "2026-11-04T09:00:00Z", "lastModifiedDateTime": "2026-11-04T09:00:00Z"},
+   "resourceVisualization": {"title": "Soil\u202efdp.exe", "type": "Pdf", "containerDisplayName": "Soil lab", "containerType": "Site"},
+   "resourceReference": {"webUrl": "https://contoso.sharepoint.com/sites/SoilLab/Shared Documents/Soil report.pdf", "id": "drives/b!f/items/01F"}
+  }
+ ]
+}

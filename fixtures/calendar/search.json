@@ -1,0 +1,43 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#search",
+  "value": [
+    {
+      "searchTerms": ["garden"],
+      "hitsContainers": [
+        {
+          "hits": [
+            {
+              "hitId": "synthetic-hit-2",
+              "rank": 2,
+              "summary": "<ddd/>Bring <b>seeds</b><script>alert(1)</script>",
+              "resource": {
+                "@odata.type": "#microsoft.graph.event",
+                "subject": "Garden committee",
+                "start": { "dateTime": "2030-05-14T16:00:00Z", "timeZone": "UTC" },
+                "end": { "dateTime": "2030-05-14T17:00:00Z", "timeZone": "UTC" },
+                "isAllDay": false,
+                "location": { "displayName": "Garden room" },
+                "webLink": "https://outlook.office.com/calendar/item/synthetic-committee"
+              }
+            },
+            {
+              "hitId": "synthetic-hit-1",
+              "rank": 1,
+              "summary": "Planting day",
+              "resource": {
+                "@odata.type": "#microsoft.graph.event",
+                "subject": "<img src=x onerror=alert(1)> Garden open day\u202e",
+                "start": { "dateTime": "2030-05-12T00:00:00Z", "timeZone": "UTC" },
+                "end": { "dateTime": "2030-05-13T00:00:00Z", "timeZone": "UTC" },
+                "isAllDay": true,
+                "webLink": "https://outlook.office.com.evil.example/calendar"
+              }
+            }
+          ],
+          "total": 2,
+          "moreResultsAvailable": true
+        }
+      ]
+    }
+  ]
+}

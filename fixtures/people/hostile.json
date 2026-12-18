@@ -1,0 +1,68 @@
+{
+  "value": [
+    {
+      "id": "p-ok-1",
+      "displayName": "Avery Fernsby",
+      "givenName": "Avery",
+      "surname": "Fernsby",
+      "jobTitle": "Garden Coordinator",
+      "department": "",
+      "officeLocation": "",
+      "scoredEmailAddresses": [
+        {
+          "address": "avery@contoso.example",
+          "relevanceScore": 8.0
+        }
+      ],
+      "personType": {
+        "class": "Person",
+        "subclass": "OrganizationUser"
+      }
+    },
+    {
+      "id": "p-ok-1",
+      "displayName": "Duplicate of the first",
+      "jobTitle": "dropped"
+    },
+    {
+      "id": "bad id‮",
+      "displayName": "Invalid identifier",
+      "jobTitle": "dropped"
+    },
+    {
+      "id": "",
+      "displayName": "Empty identifier"
+    },
+    {
+      "id": "p-rlo",
+      "displayName": "Mallory ‮gnp.exe",
+      "givenName": "Mallory",
+      "surname": "",
+      "jobTitle": "Zero​width⁦title"
+    },
+    {
+      "id": "p-digits",
+      "displayName": "4242",
+      "givenName": "",
+      "surname": ""
+    },
+    {
+      "id": "p-empty",
+      "displayName": "",
+      "jobTitle": "No name"
+    },
+    {
+      "id": "p-nulls",
+      "displayName": "Null Fields",
+      "jobTitle": null,
+      "department": null,
+      "officeLocation": null,
+      "scoredEmailAddresses": null
+    },
+    {
+      "id": "p-amp",
+      "displayName": "R&D Team <b>bold</b>",
+      "jobTitle": "&amp; markup stays text"
+    }
+  ]
+}

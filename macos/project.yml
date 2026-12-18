@@ -1,0 +1,61 @@
+name: OpenCompanionPeople
+options:
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    ARCHS: arm64
+    CODE_SIGNING_ALLOWED: YES
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+    GENERATE_INFOPLIST_FILE: NO
+    ENABLE_HARDENED_RUNTIME: YES
+    SWIFT_OPTIMIZATION_LEVEL: "-O"
+targets:
+  People:
+    type: application
+    platform: macOS
+    sources:
+      - path: People/Host
+        excludes: [Info.plist]
+      - People/Shared
+      - path: Shared
+        excludes: [Tests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.pnp.companions.people
+        PRODUCT_NAME: People
+        INFOPLIST_FILE: $(SRCROOT)/../../macos/People/Host/Info.plist
+        ENABLE_APP_SANDBOX: NO
+    dependencies:
+      - target: PeopleWidget
+        embed: true
+  PeopleWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: People/Widget
+        excludes: [Info.plist]
+      - People/Shared
+      - Shared/SnapshotStore.swift
+      - Shared/CompanionStyle.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.pnp.companions.people.widget
+        PRODUCT_NAME: PeopleWidget
+        INFOPLIST_FILE: $(SRCROOT)/../../macos/People/Widget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: $(COMPANION_WIDGET_BASE_ENTITLEMENTS)
+        ENABLE_APP_SANDBOX: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+schemes:
+  People:
+    build:
+      targets:
+        People: all
+    run:
+      config: Debug
+    archive:
+      config: Release
