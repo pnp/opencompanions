@@ -2,41 +2,18 @@
 
 **Examples of what you can build on the Microsoft 365 WorkIQ platform.**
 
-Start with a useful question. Build a companion that answers it.
+Find your next meeting, open a document, or reach a colleague.
 
-Microsoft Open Companions is a growing collection of sample apps. Each
-companion shows how to turn Microsoft 365 work context into a focused
-experience: find your next meeting, open the right document, reach a colleague.
-
-We started with the Calendar, Files and People companions people already know.
-They are the first examples, not the limit. We hope many more companions will
-follow, built around the needs people discover in their daily work.
-
-Try a sample. Follow the APIs behind it. Build the next companion.
-
-## One useful task, close at hand
-
-What is my next meeting? Where is that document? How do I reach this person?
-Each companion starts with a question like these and makes the answer
-available in a focused native surface.
-
-The platform is the foundation; the companion is one way to put it to work.
-These examples connect Microsoft 365 data through Microsoft Graph with native
-sign-in, graphics and local storage. No custom hosted backend is required.
-
-The goal is not to prescribe one language or UI framework. The implementations
-here use Rust and native platform UI; use the documented APIs and lessons with
-the stack that fits your app. Access still depends on delegated permissions,
-tenant consent, service availability and organizational policy.
-
-Today, the collection includes three Windows 11 apps and experimental native
-macOS People, Files and Calendar previews with widgets. These are sample implementations, not production
-Microsoft 365 clients or official replacements for Microsoft applications.
-See [provenance](PROVENANCE.md) for implementation and asset origins.
+[Download signed Windows v0.0.2](https://github.com/pnp/opencompanions/releases/tag/v0.0.2)
+or [build the Mac previews](docs/macos-quickstart.md).
+Mac downloads are not available yet. The v0.0.2 Mac package is staged and
+locally signed, but notarization and final acceptance are not complete.
 
 ## See the experience
 
 Three familiar workflows, close at hand on the Windows taskbar.
+
+### Windows 11
 
 <img src="docs/images/taskbar-companions.png" alt="Windows taskbar showing the Calendar, Files and People demo app buttons." width="264">
 
@@ -66,6 +43,67 @@ app buttons; the desktop, clock, notification area and other apps are excluded.
 | Narrow results by collaborator. | See contact details, work hours and local time. |
 
 </details>
+
+### macOS preview
+
+Native SwiftUI apps and WidgetKit views for Apple Silicon, macOS 14 or later.
+
+| Calendar | Files | People |
+| --- | --- | --- |
+| <img src="docs/images/macos-calendar-day.png" alt="Mac Calendar day view with fictional community garden meetings." width="260"> | <img src="docs/images/macos-files-home.png" alt="Mac Files view with fictional garden documents and type and people filters." width="260"> | <img src="docs/images/macos-people-home.png" alt="Mac People view with fictional colleagues and a synthetic checkerboard avatar." width="260"> |
+| See the day's schedule. | Find related files. | Find a colleague. |
+
+These are native SwiftUI content renders from this repository's synthetic
+fixtures. Names, meetings, documents and avatar pixels are test data.
+They are not live-account captures or proof of installed WidgetKit behavior.
+
+<details>
+<summary>More Mac views: agenda, organization and widget content</summary>
+
+| Calendar agenda | People organization | People widget content |
+| --- | --- | --- |
+| <img src="docs/images/macos-calendar-agenda.png" alt="Mac Calendar agenda with fictional events." width="260"> | <img src="docs/images/macos-people-organization.png" alt="Mac People organization view with fictional colleagues." width="260"> | <img src="docs/images/macos-people-widget.png" alt="People widget content rendered with a synthetic checkerboard avatar, not an installed desktop widget." width="260"> |
+
+</details>
+
+Live checks from this checkout verified calendar data, People, organization,
+related files and profile-photo retrieval on the release-preparation Mac.
+That is separate from the synthetic images above. Microsoft has approved
+runtime distribution for this public sample.
+See the [Mac v0.0.2 preparation record](docs/macos-release-0.0.2.md) for evidence
+and unverified scenarios.
+
+## One useful task, close at hand
+
+Start with a useful question. Build a companion that answers it.
+
+Microsoft Open Companions is a growing collection of sample apps. Each
+companion shows how to turn Microsoft 365 work context into a focused
+experience: find your next meeting, open the right document, reach a colleague.
+
+We started with the Calendar, Files and People companions people already know.
+They are the first examples, not the limit. We hope many more companions will
+follow, built around the needs people discover in their daily work.
+
+Try a sample. Follow the APIs behind it. Build the next companion.
+
+What is my next meeting? Where is that document? How do I reach this person?
+Each companion starts with a question like these and makes the answer
+available in a focused native surface.
+
+The platform is the foundation; the companion is one way to put it to work.
+These examples connect Microsoft 365 data through Microsoft Graph with native
+sign-in, graphics and local storage. No custom hosted backend is required.
+
+The goal is not to prescribe one language or UI framework. The implementations
+here use Rust and native platform UI; use the documented APIs and lessons with
+the stack that fits your app. Access still depends on delegated permissions,
+tenant consent, service availability and organizational policy.
+
+Today, the collection includes three Windows 11 apps and experimental native
+macOS People, Files and Calendar previews with widgets. These are sample implementations, not production
+Microsoft 365 clients or official replacements for Microsoft applications.
+See [provenance](PROVENANCE.md) for implementation and asset origins.
 
 ## The APIs behind the experience
 

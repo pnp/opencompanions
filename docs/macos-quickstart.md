@@ -21,8 +21,8 @@ approval. Start with the [integration and security guide](integration-guide.md#u
 ## 1. Get the code and tools
 
 ```sh
-git clone https://github.com/pnp/companions.git
-cd companions
+git clone https://github.com/pnp/opencompanions.git
+cd opencompanions
 ```
 
 Install the full Xcode application. Open it once and complete its setup and
