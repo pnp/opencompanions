@@ -257,8 +257,8 @@ signing rights on the `WindowsEdgeLight` profile in the `hanselman` account.
 For practice, run `gh workflow run release.yml --ref main`. This uses real
 Artifact Signing but does not publish a release. Download `signed-windows`
 from the run. Check both ZIPs. Keep `auth\companion-auth.exe` beside the apps
-in its `auth` folder. Practice runs warn if signing takes a helper above
-64 KiB. Official releases stop if either signed helper exceeds that limit.
+in its `auth` folder. All runs report signed helper sizes and warn above
+64 KiB. This size goal does not block an official release.
 
 For an official release, push a new `vMAJOR.MINOR.PATCH` tag on a reviewed
 commit from `main`. The tag must match GitVersion. The workflow verifies the

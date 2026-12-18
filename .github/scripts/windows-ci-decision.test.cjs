@@ -2,6 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const { shouldRun } = require('./windows-ci-decision.cjs');
 
 const sha = 'main-commit';
@@ -121,4 +122,61 @@ test('manual runs count unless the latest nightly failed, and pagination is read
 test('API failures and unsupported events fail explicitly', async () => {
   await assert.rejects(shouldRun({ ...context(), fetchFn: async () => ({ ok: false, status: 403 }) }), /GitHub API 403/);
   await assert.rejects(shouldRun({ event: 'push' }), /Unexpected event/);
+});
+
+function packageSignedRelease(event, size, status = 'Valid', timestamp = true) {
+  const workflow = fs.readFileSync(path.join(__dirname, '..', 'workflows', 'release.yml'), 'utf8');
+  const step = workflow.match(/      - name: Verify signatures and package signed files\n        run: \|\n([\s\S]*?)(?=      - uses:)/);
+  assert.ok(step, 'Missing signed package verification step');
+  const script = `
+    $ErrorActionPreference = 'Stop'
+    $script:signatures = 0
+    $script:archives = @()
+    function Get-AuthenticodeSignature {
+      param($LiteralPath)
+      $script:signatures++
+      [pscustomobject]@{
+        Status = $env:RELEASE_TEST_STATUS
+        TimeStamperCertificate = if ($env:RELEASE_TEST_TIMESTAMP -eq 'true') { 'synthetic' } else { $null }
+      }
+    }
+    function Get-Item {
+      param($LiteralPath)
+      [pscustomobject]@{ Length = [int]$env:RELEASE_TEST_SIZE }
+    }
+    function Compress-Archive {
+      param($Path, $DestinationPath)
+      $script:archives += $DestinationPath
+    }
+    ${step[1]}
+    if ($script:signatures -ne 8 -or $script:archives.Count -ne 2) {
+      throw 'Expected eight signature checks and both release archives.'
+    }
+    if ($script:archives[0] -ne 'OpenCompanions-v0.0.1-win-x64.zip' -or
+        $script:archives[1] -ne 'OpenCompanions-v0.0.1-win-arm64.zip') {
+      throw 'Unexpected release archive names.'
+    }
+  `;
+  return spawnSync('pwsh', ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], {
+    encoding: 'utf8',
+    env: { ...process.env, GITHUB_EVENT_NAME: event, VERSION: '0.0.1',
+      RELEASE_TEST_SIZE: String(size), RELEASE_TEST_STATUS: status,
+      RELEASE_TEST_TIMESTAMP: String(timestamp) },
+  });
+}
+test('signed releases package both architectures even above the size goal', () => {
+  for (const event of ['push', 'workflow_dispatch']) {
+    for (const size of [65536, 65537, 76064]) {
+      const result = packageSignedRelease(event, size);
+      assert.equal(result.status, 0, `${event}, ${size}: ${result.error || result.stderr}`);
+      if (size > 65536) assert.match(result.stdout, /WARNING.*exceeds 64 KiB/);
+    }
+  }
+});
+test('signed releases still reject invalid or untimestamped signatures', () => {
+  for (const [status, timestamp] of [['NotSigned', true], ['Valid', false]]) {
+    const result = packageSignedRelease('push', 76064, status, timestamp);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Invalid or missing timestamped signature/);
+  }
 });

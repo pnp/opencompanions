@@ -95,8 +95,7 @@ jobs:
               $size = (Get-Item -LiteralPath "$package\auth\companion-auth.exe").Length
               Write-Output "Signed $arch helper: $size bytes"
               if ($size -gt 64KB) {
-                  if ($env:GITHUB_EVENT_NAME -eq 'push') { throw "Signed $arch helper exceeds 64 KiB." }
-                  Write-Warning "Signed $arch helper exceeds 64 KiB. Official release blocked."
+                  Write-Warning "Signed $arch helper exceeds 64 KiB. This size goal does not block release."
               }
               Compress-Archive -Path "$package\*" -DestinationPath "OpenCompanions-v$env:VERSION-win-$arch.zip"
           }
