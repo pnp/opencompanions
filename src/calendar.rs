@@ -156,14 +156,15 @@ pub struct Time {
 /// Turns a Graph time, its `timeZone` and the all-day flag into a [`Time`].
 pub type TimeReader<'a> = dyn Fn(&str, &str, bool) -> Result<Time, Error> + 'a;
 
-/// Reads Graph's and the store's times, which are UTC (`timeZone` "UTC"),
-/// and shows them in local wall time through `to_local` (the current
-/// Windows time zone in the apps).
+/// Reads Graph's and the store's times, which are UTC (`timeZone` "UTC", or
+/// `tzone://Microsoft/Utc` on incremental delta pages), and shows them in
+/// local wall time through `to_local` (the current Windows time zone in the
+/// apps).
 pub fn from_utc(
     to_local: impl Fn(DateTime) -> Option<DateTime>,
 ) -> impl Fn(&str, &str, bool) -> Result<Time, Error> {
     move |text, zone, all_day| {
-        if zone != "UTC" {
+        if zone != "UTC" && zone != "tzone://Microsoft/Utc" {
             return Err(Error::TimeZone);
         }
         let value = DateTime::parse(text.strip_suffix('Z').unwrap_or(text))?;

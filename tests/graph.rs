@@ -167,6 +167,28 @@ fn calendar_view_categories_and_responses_survive_store_and_delta_repair() {
 }
 
 #[test]
+fn incremental_delta_utc_zone_name_updates_instead_of_removing() {
+    use calendar::Change;
+
+    let time = calendar::from_utc(Some);
+    let page = br#"{"value":[{"id":"event-1","type":"singleInstance","subject":"Renamed","start":{"dateTime":"2028-02-28T09:00:00.0000000Z","timeZone":"tzone://Microsoft/Utc"},"end":{"dateTime":"2028-02-28T10:00:00.0000000Z","timeZone":"tzone://Microsoft/Utc"},"isAllDay":false}],"@odata.deltaLink":"https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=round"}"#;
+    let delta = calendar::parse_delta(page, &time).unwrap();
+    assert!(!delta.reconcile);
+    let [Change::Upsert(event)] = delta.changes.as_slice() else {
+        panic!("expected one update, got {:?}", delta.changes);
+    };
+    assert_eq!(event.subject, "Renamed");
+    assert_eq!(
+        event.utc_start,
+        DateTime::parse("2028-02-28T09:00:00").unwrap()
+    );
+    assert_eq!(
+        event.utc_end,
+        DateTime::parse("2028-02-28T10:00:00").unwrap()
+    );
+}
+
+#[test]
 fn search_body_escapes_the_query_and_asks_for_one_event_page() {
     let body = graph::search_body("a\"b\\c\n</script>");
     assert_eq!(
