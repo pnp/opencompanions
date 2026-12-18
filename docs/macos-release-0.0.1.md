@@ -109,9 +109,9 @@ an installed desktop widget or a final notarized download.
 
 ## Remaining acceptance
 
-The UI automation tool launched the local apps but returned blank content
-windows. Interactive UI acceptance was therefore not established. The
-successful headless data checks and native content renders do not replace it.
+Local launch checks returned blank content windows. Interactive UI acceptance
+was not established. The successful headless data checks and native content
+renders do not replace it.
 
 Not verified: final distribution signing, final-payload live SSO, Apple
 notarization, stapling, Gatekeeper, fresh-download execution, installed widget
@@ -119,21 +119,3 @@ placement, actual Spaces interaction, VoiceOver, keyboard-only navigation,
 upgrade/removal and another eligible Mac. Intel Macs are not supported by
 these build scripts. Work IQ Ask was not exercised; the Files checks above
 cover the Graph path.
-
-## README design review
-
-The Hallmark review applies to GitHub Markdown, not a separately styled website.
-The existing product images, links and GitHub rendering remain the design
-system. The update moves the Windows gallery ahead of the long introduction,
-adds the Mac gallery beside the existing product story, and keeps detailed
-views in expandable sections. The download/build actions appear first.
-All image references have descriptive alternative text.
-
-The review preserves the existing Windows captures and prose. It introduces
-only the six native synthetic Mac renders and verified preparation facts.
-It does not invent a Mac download, an installed-widget capture or an Apple
-approval. The synthetic-image qualification stays next to the gallery.
-
-`node ~/.copilot/skills/hallmark/scripts/sloplint.mjs README.md --render`
-could not run: the tool does not support Markdown. No automated Hallmark
-render pass, CSS-token check or viewport pass is claimed.
