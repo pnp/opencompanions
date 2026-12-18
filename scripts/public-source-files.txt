@@ -3,6 +3,7 @@
 .gitattributes
 .github/workflows/ci.yml
 .github/workflows/checks.yml
+.github/workflows/release.yml
 .github/ISSUE_TEMPLATE/config.yml
 .github/pull_request_template.md
 .gitignore

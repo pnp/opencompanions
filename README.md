@@ -246,6 +246,25 @@ for client selection, explicit interactive sign-in and the managed reference,
 or the [helper guide](tools/companion-auth/README.md) for headless checks and
 benchmarks.
 
+### Signed Windows releases
+
+Set `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` and `AZURE_CLIENT_SECRET` as
+repository Actions secrets. Protect `main` and restrict creation of `v*` tags
+to release maintainers. Block updates and deletions of those tags with a
+repository ruleset. The Azure application needs
+signing rights on the `WindowsEdgeLight` profile in the `hanselman` account.
+
+For practice, run `gh workflow run release.yml --ref main`. This uses real
+Artifact Signing but does not publish a release. Download `signed-windows`
+from the run. Check both ZIPs. Keep `auth\companion-auth.exe` beside the apps
+in its `auth` folder. Practice runs warn if signing takes a helper above
+64 KiB. Official releases stop if either signed helper exceeds that limit.
+
+For an official release, push a new `vMAJOR.MINOR.PATCH` tag on a reviewed
+commit from `main`. The tag must match GitVersion. The workflow verifies the
+timestamped signatures and publishes both ZIPs in one GitHub release.
+GitVersion sets the ZIP names. It does not change the Rust package versions.
+
 ### App icons
 
 Clean checkouts and release builds use the approved original app icons in
