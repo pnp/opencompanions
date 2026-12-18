@@ -1,0 +1,130 @@
+name: Windows release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: >-
+      (github.event_name == 'push' && github.event.created == true) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: windows-2022
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.semVer }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gittools/actions/gitversion/setup@220647997b450f3e9364b6cf6a357197f17d924b # v4
+        with:
+          versionSpec: '6.4.0'
+      - uses: gittools/actions/gitversion/execute@220647997b450f3e9364b6cf6a357197f17d924b # v4
+        id: version
+      - name: Require an exact release tag on main history
+        if: github.event_name == 'push'
+        env:
+          VERSION: ${{ steps.version.outputs.semVer }}
+        run: |
+          if ($env:GITHUB_REF_NAME -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$' -or
+              $env:GITHUB_REF_NAME -cne "v$env:VERSION") {
+              throw 'Expected vMAJOR.MINOR.PATCH matching GitVersion.'
+          }
+          git merge-base --is-ancestor $env:GITHUB_SHA origin/main
+          if ($LASTEXITCODE) { throw 'Release commit must be on main.' }
+      - name: Build and verify both native packages
+        env:
+          RUSTUP_TOOLCHAIN: 1.97.1
+        run: |
+          rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal --target aarch64-pc-windows-msvc
+          if ($LASTEXITCODE) { throw 'Rust setup failed.' }
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.ARM64 -property installationPath
+          if (-not $vs) { throw 'ARM64 C++ tools not found.' }
+          & $env:ComSpec /d /c "call `"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && pwsh -NoProfile -File scripts\build-native-auth.ps1"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-windows
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned-windows
+          path: dist
+      - name: Sign apps and native helpers
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          endpoint: https://wus2.codesigning.azure.net/
+          signing-account-name: hanselman
+          certificate-profile-name: WindowsEdgeLight
+          cache-dependencies: false
+          files-folder: ${{ github.workspace }}\dist
+          files-folder-filter: exe
+          files-folder-recurse: true
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+      - name: Verify signatures and package signed files
+        run: |
+          foreach ($arch in 'x64', 'arm64') {
+              $package = "dist\companions-native-win-$arch"
+              foreach ($exe in 'calendar.exe', 'files.exe', 'people.exe', 'auth\companion-auth.exe') {
+                  $signature = Get-AuthenticodeSignature -LiteralPath "$package\$exe"
+                  if ($signature.Status -ne 'Valid' -or -not $signature.TimeStamperCertificate) {
+                      throw "Invalid or missing timestamped signature: $package\$exe"
+                  }
+              }
+              $size = (Get-Item -LiteralPath "$package\auth\companion-auth.exe").Length
+              Write-Output "Signed $arch helper: $size bytes"
+              if ($size -gt 64KB) {
+                  if ($env:GITHUB_EVENT_NAME -eq 'push') { throw "Signed $arch helper exceeds 64 KiB." }
+                  Write-Warning "Signed $arch helper exceeds 64 KiB. Official release blocked."
+              }
+              Compress-Archive -Path "$package\*" -DestinationPath "OpenCompanions-v$env:VERSION-win-$arch.zip"
+          }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-windows
+          path: OpenCompanions-*.zip
+          if-no-files-found: error
+
+  publish:
+    needs: sign
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-windows
+      - name: Publish both ZIPs together
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/tags/$GITHUB_REF_NAME" --jq .sha)
+          if [[ "$commit" != "$GITHUB_SHA" ]]; then
+            echo 'Release tag changed after the build.' >&2
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            "OpenCompanions-$GITHUB_REF_NAME-win-x64.zip" "OpenCompanions-$GITHUB_REF_NAME-win-arm64.zip"
