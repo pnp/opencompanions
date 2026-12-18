@@ -1,7 +1,9 @@
-# Mac v0.0.2 preparation
+# Mac v0.0.2 release
 
-**Status: not published or notarized.** The signed Windows v0.0.2 release is
-available. It does not contain Mac apps.
+**Status: signed, notarized and stapled.** The
+[Mac Apple Silicon ZIP](https://github.com/pnp/opencompanions/releases/download/v0.0.2/OpenCompanions-v0.0.2-macos-arm64.zip)
+is available alongside the Windows downloads in
+[v0.0.2](https://github.com/pnp/opencompanions/releases/tag/v0.0.2).
 
 This record covers local work on 2026-12-18 from the public
 `pnp/opencompanions` checkout. It does not claim that a private-repository
@@ -17,14 +19,14 @@ See the [runtime notice](../THIRD-PARTY-NOTICES.md#microsoft-native-authenticati
 
 This approval applies to the public sample. It does not relicense the runtime
 under MIT or grant broader rights. The package preserves the upstream terms.
-No Mac asset has been uploaded to the public release.
+The public package preserves the upstream license files and project notices.
 
-Before distribution, test the staged payload, submit it to Apple, staple its app
-bundles, assess Gatekeeper, and verify a fresh archive extraction.
+Apple accepted the package. All six host and authentication app bundles have
+stapled tickets. Gatekeeper identifies each as `Notarized Developer ID`.
 See the [Mac quickstart](macos-quickstart.md#4-package-a-portable-release-or-installer).
-Do not upload an unnotarized package or tell users to bypass Gatekeeper.
+Users do not need to bypass Gatekeeper.
 
-## v0.0.2 candidate
+## v0.0.2 build and validation
 
 Source commit: `85aa7c95eed3a7c5967e589e97eddefa7bfe3439`, the existing
 `v0.0.2` tag. An isolated checkout built all three apps from that exact commit.
@@ -55,11 +57,21 @@ refresh, People refresh, organization and related-file checks, and retrieval
 of a non-missing profile photo. These checks used the native SDK and current
 SSO environment. Private response bodies and images are not public evidence.
 
-Archive CRC validation and fresh extraction passed. All 42 payload files
+Final archive CRC validation and fresh extraction passed. All 48 payload files
 matched the recorded paths, sizes, hashes and permissions. All 10 component
-signature checks passed after extraction. The shared runtime is readable
-by other local users. The submission ZIP is 5,365,723 bytes; this is not yet
-a notarized download.
+signature checks passed after extraction. The six stapled tickets and
+Gatekeeper assessments passed again after extraction. The shared runtime is
+readable by other local users.
+
+The final ZIP is 5,376,583 bytes. Its SHA-256 is
+`895637b85664a804b32b0a91abc23be7103031b9031b7309b566237dbd7d97f3`.
+The release includes a companion `.sha256` file.
+
+The ZIP and checksum were downloaded again from the public GitHub release.
+The downloaded bytes matched the local final archive. All file, signature,
+stapling and Gatekeeper checks passed after extraction. The downloaded apps
+also passed live Calendar, Files and People refresh, and profile-photo
+retrieval. The existing Windows asset IDs, sizes and hashes were unchanged.
 
 The v0.0.2 shared Graph suite passed 34 tests on macOS, including the UTC delta
 regression. The Calendar-enabled native helper passed 47 tests.
@@ -67,10 +79,9 @@ The additional `calendar` and `cache_codec` integration suites could not
 compile on macOS because of existing Windows-style fixture paths. Those paths
 are unchanged from v0.0.1. No passing result is claimed for those suites.
 
-The staged package is under
-`target/macos-release-0.0.2/OpenCompanions-v0.0.2-macos-arm64`.
-Notarization has not been submitted. A stored notarization profile is required
-before submission.
+The final local archive is
+`dist/macos/OpenCompanions-v0.0.2-macos-arm64.zip`.
+Private notarization receipts and build settings are not included.
 
 ## Earlier baseline and scope
 
@@ -161,8 +172,8 @@ window later exposed populated content. UI automation could not reliably
 target that window for interaction. Full interactive acceptance remains
 unverified. Headless checks and native content renders do not replace it.
 
-Not verified: Apple notarization, stapling, Gatekeeper, fresh-download execution, installed widget
-placement, actual Spaces interaction, VoiceOver, keyboard-only navigation,
+Not verified: installed widget placement, actual Spaces interaction,
+VoiceOver, keyboard-only navigation,
 upgrade/removal and another eligible Mac. Intel Macs are not supported by
 these build scripts. Work IQ Ask was not exercised; the Files checks above
 cover the Graph path.

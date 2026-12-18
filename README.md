@@ -5,9 +5,7 @@
 Find your next meeting, open a document, or reach a colleague.
 
 [Download signed Windows v0.0.2](https://github.com/pnp/opencompanions/releases/tag/v0.0.2)
-or [build the Mac previews](docs/macos-quickstart.md).
-Mac downloads are not available yet. The v0.0.2 Mac package is staged and
-locally signed, but notarization and final acceptance are not complete.
+or [download macOS v0.0.2 for Apple Silicon](https://github.com/pnp/opencompanions/releases/download/v0.0.2/OpenCompanions-v0.0.2-macos-arm64.zip).
 
 ## See the experience
 
@@ -66,12 +64,9 @@ They are not live-account captures or proof of installed WidgetKit behavior.
 
 </details>
 
-Live checks from this checkout verified calendar data, People, organization,
-related files and profile-photo retrieval on the release-preparation Mac.
-That is separate from the synthetic images above. Microsoft has approved
-runtime distribution for this public sample.
-See the [Mac v0.0.2 preparation record](docs/macos-release-0.0.2.md) for evidence
-and unverified scenarios.
+Extract the complete Mac download. Keep the three apps and their `auth/`
+folder together. Live data requires Company Portal with configured Microsoft
+Entra SSO and tenant permissions. See the [Mac setup and build guide](docs/macos-quickstart.md).
 
 ## One useful task, close at hand
 
