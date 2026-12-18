@@ -1,31 +1,78 @@
-# Mac v0.0.1 preparation
+# Mac v0.0.2 preparation
 
-**Status: not published or notarized.** The signed Windows v0.0.1 release is
+**Status: not published or notarized.** The signed Windows v0.0.2 release is
 available. It does not contain Mac apps.
 
 This record covers local work on 2026-12-18 from the public
 `pnp/opencompanions` checkout. It does not claim that a private-repository
 build was tested as this release.
 
-## Publication constraint
+## Distribution approval
 
 The three Mac apps require `libmsalruntime.dylib` from `pymsalruntime` 0.20.7.
 Its Microsoft Software License Terms prohibit sharing, publication and
-distribution in section 3(e). No separate distribution grant is recorded in
-this repository. See the [runtime notice](../THIRD-PARTY-NOTICES.md#microsoft-native-authentication-runtime-mac-apps).
+distribution in section 3(e). On 2026-12-18, a maintainer confirmed Microsoft's
+approval to publish this public sample with the required runtime.
+See the [runtime notice](../THIRD-PARTY-NOTICES.md#microsoft-native-authentication-runtime-mac-apps).
 
-A previous local build's acknowledgment of SDK terms does not establish a
-public distribution grant. Apple signing and notarization do not grant one
-either. No Mac asset was uploaded to the public release.
+This approval applies to the public sample. It does not relicense the runtime
+under MIT or grant broader rights. The package preserves the upstream terms.
+No Mac asset has been uploaded to the public release.
 
-Before distribution, verify the applicable grant. Then stage the three apps,
-their distribution-signed helper app bundles, the native runtime and all
-license notices. Test the staged payload, submit it to Apple, staple its app
+Before distribution, test the staged payload, submit it to Apple, staple its app
 bundles, assess Gatekeeper, and verify a fresh archive extraction.
 See the [Mac quickstart](macos-quickstart.md#4-package-a-portable-release-or-installer).
 Do not upload an unnotarized package or tell users to bypass Gatekeeper.
 
-## Build baseline and scope
+## v0.0.2 candidate
+
+Source commit: `85aa7c95eed3a7c5967e589e97eddefa7bfe3439`, the existing
+`v0.0.2` tag. An isolated checkout built all three apps from that exact commit.
+No tracked source files or automatic release workflows changed.
+
+The staged portable folder contains People, Calendar and Files, their embedded
+widgets, three distribution-signed helper app bundles, one native runtime,
+the upstream terms, project notices and user instructions.
+All hosts, widgets and helpers declare version `0.0.2`, build `2`.
+Deep signature verification passed. The signatures use Developer ID,
+hardened runtime and secure timestamps.
+
+The fresh source builds passed these checks:
+
+| Check | Result |
+| --- | --- |
+| People validation | 132 checks passed. |
+| People cache behavior | 260 checks passed. |
+| Encrypted shared storage | Passed, including seven cross-process generation scenarios. |
+| Calendar validation | 217 checks passed. |
+| Files validation | 523 checks passed. |
+| Live People, organization and related files | Passed. |
+| Live Calendar and Files refresh | Passed. |
+| Malformed private requests and worker cancellation | Passed. |
+
+The actual staged, distribution-signed payload also passed Calendar and Files
+refresh, People refresh, organization and related-file checks, and retrieval
+of a non-missing profile photo. These checks used the native SDK and current
+SSO environment. Private response bodies and images are not public evidence.
+
+Archive CRC validation and fresh extraction passed. All 42 payload files
+matched the recorded paths, sizes, hashes and permissions. All 10 component
+signature checks passed after extraction. The shared runtime is readable
+by other local users. The submission ZIP is 5,365,723 bytes; this is not yet
+a notarized download.
+
+The v0.0.2 shared Graph suite passed 34 tests on macOS, including the UTC delta
+regression. The Calendar-enabled native helper passed 47 tests.
+The additional `calendar` and `cache_codec` integration suites could not
+compile on macOS because of existing Windows-style fixture paths. Those paths
+are unchanged from v0.0.1. No passing result is claimed for those suites.
+
+The staged package is under
+`target/macos-release-0.0.2/OpenCompanions-v0.0.2-macos-arm64`.
+Notarization has not been submitted. A stored notarization profile is required
+before submission.
+
+## Earlier baseline and scope
 
 Base commit: `0db6a7ee79356cc3d2613807e8ac75285a22161e`.
 The helper lockfile still named the local `companion` crate as 0.1.0, while
@@ -49,7 +96,7 @@ These are separate local previews with their own auth folders, not the size
 of a proposed combined download. No before/after size change is claimed.
 Startup and memory were not measured.
 
-## Commands and results
+## Earlier commands and results
 
 Run commands from the repository root.
 
@@ -109,12 +156,12 @@ an installed desktop widget or a final notarized download.
 
 ## Remaining acceptance
 
-Local launch checks returned blank content windows. Interactive UI acceptance
-was not established. The successful headless data checks and native content
-renders do not replace it.
+Earlier launch checks returned blank content windows. The v0.0.2 staged People
+window later exposed populated content. UI automation could not reliably
+target that window for interaction. Full interactive acceptance remains
+unverified. Headless checks and native content renders do not replace it.
 
-Not verified: final distribution signing, final-payload live SSO, Apple
-notarization, stapling, Gatekeeper, fresh-download execution, installed widget
+Not verified: Apple notarization, stapling, Gatekeeper, fresh-download execution, installed widget
 placement, actual Spaces interaction, VoiceOver, keyboard-only navigation,
 upgrade/removal and another eligible Mac. Intel Macs are not supported by
 these build scripts. Work IQ Ask was not exercised; the Files checks above

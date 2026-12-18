@@ -4,10 +4,10 @@
 
 Find your next meeting, open a document, or reach a colleague.
 
-[Download signed Windows v0.0.1](https://github.com/pnp/opencompanions/releases/tag/v0.0.1)
+[Download signed Windows v0.0.2](https://github.com/pnp/opencompanions/releases/tag/v0.0.2)
 or [build the Mac previews](docs/macos-quickstart.md).
-Mac downloads are not available yet; the bundled authentication runtime needs
-[verified redistribution rights](THIRD-PARTY-NOTICES.md#microsoft-native-authentication-runtime-mac-apps).
+Mac downloads are not available yet. The v0.0.2 Mac package is staged and
+locally signed, but notarization and final acceptance are not complete.
 
 ## See the experience
 
@@ -68,9 +68,9 @@ They are not live-account captures or proof of installed WidgetKit behavior.
 
 Live checks from this checkout verified calendar data, People, organization,
 related files and profile-photo retrieval on the release-preparation Mac.
-That is separate from the synthetic images above. Public Mac packages remain
-blocked by the runtime's distribution terms.
-See the [Mac v0.0.1 preparation record](docs/macos-release-0.0.1.md) for evidence
+That is separate from the synthetic images above. Microsoft has approved
+runtime distribution for this public sample.
+See the [Mac v0.0.2 preparation record](docs/macos-release-0.0.2.md) for evidence
 and unverified scenarios.
 
 ## One useful task, close at hand

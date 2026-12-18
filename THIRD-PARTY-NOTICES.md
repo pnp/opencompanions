@@ -103,8 +103,10 @@ restriction on sharing, publication and distribution in section 3(e). It is
 **not** covered by this repository's MIT license, the Python wrapper's metadata
 or the separate Apple MSAL SDK's MIT license. Attribution alone does not grant
 redistribution rights. Confirm the applicable distribution rights before
-uploading app packages, including demo ZIPs. No separate redistribution grant
-is recorded here, and no SDK binary is committed to this repository.
+uploading app packages, including demo ZIPs. On 2026-12-18, a maintainer confirmed
+Microsoft's approval to publish this public sample with the required runtime.
+This approval does not relicense the runtime under MIT or grant broader rights.
+No SDK binary is committed to this repository.
 Upstream licensing clarification is tracked in
 [AzureAD/microsoft-authentication-library-for-dotnet#6118](https://github.com/AzureAD/microsoft-authentication-library-for-dotnet/issues/6118).
 
